@@ -152,6 +152,34 @@ body:has(.stage.full) { overflow: hidden; }
 .mini .clock { align-self: auto; font-size: min(44vh, calc(86vw / var(--em))); }
 .mini button { justify-self: start; min-height: 36px; padding: 4px 14px; }
 
+/* Blocks: quiet lines, details on demand */
+.block { border-radius: 10px; }
+.line { display: flex; align-items: start; gap: 8px; }
+.line > .small { margin-top: 5px; }
+.summary { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; justify-content: start; align-items: baseline; margin-inline: -12px 0; padding: 10px 12px; border-radius: 10px; background: none; color: inherit; font-weight: 400; text-align: left; white-space: normal; }
+.summary:has(.time) { grid-template-columns: 44px auto minmax(0, 1fr) auto; margin-right: -12px; }
+.summary:hover { background: var(--soft); }
+.summary:active { transform: none; }
+.name { display: grid; }
+.name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open .name > * { white-space: normal; }
+.meta { white-space: nowrap; }
+.result { margin-right: 14px; }
+.detail { display: grid; gap: 14px; padding: 4px 0 20px 24px; }
+.day .detail, .sample .detail { padding-left: 80px; }
+.detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; }
+dt { font-weight: 600; }
+.shortcuts dt { font-weight: 400; }
+
+.strip { position: relative; margin-bottom: 18px; padding-bottom: 26px; font-size: 13px; color: var(--dim); }
+.strip > div { position: relative; height: 44px; overflow: hidden; border-radius: 8px; background: var(--soft); }
+.strip b { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--mark); border-right: 1px solid var(--bg); }
+.strip span { position: absolute; bottom: 0; transform: translateX(-50%); }
+.empty { display: grid; gap: 24px; }
+.empty .art { min-height: 270px; border-radius: 12px; overflow: hidden; }
+
+.app:not(.home) .day { max-width: 820px; }
+
 .art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 230px; color: var(--ink); }
 .art > div { position: relative; overflow: hidden; background: var(--pale); }
 .art > div > div { position: absolute; inset: auto 0 0; height: var(--level); background: var(--tag); animation: drain 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
