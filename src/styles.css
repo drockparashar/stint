@@ -119,6 +119,39 @@ main .planner .title { font-size: 20px; }
 main .planner .plan { min-height: 32px; font-size: 17px; }
 main .planner > .row { margin-top: 8px; padding-top: 12px; border-top-width: 1px; }
 
+/* The stage */
+.home header { position: absolute; z-index: 3; inset: 0 0 auto; transition: opacity 0.4s; }
+.stage { position: relative; z-index: 2; display: grid; padding: 112px max(5vw, (100% - 1180px) / 2) 36px; background: var(--pale); color: var(--ink); transition: background-color 0.3s; }
+.stage h1 { font-size: clamp(26px, 3.4vw, 42px); }
+.stage > * { position: relative; }
+.stage > .fill { position: absolute; inset: auto 0 0; background: var(--tag); transition: height 0.25s linear; animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes rise { from { height: 0; } }
+.focus .stage { min-height: 100vh; min-height: 100dvh; }
+.stage.full { position: fixed; inset: 0; z-index: 5; padding-top: 48px; }
+body:has(.stage.full) { overflow: hidden; }
+.run { display: grid; grid-template-rows: auto 1fr auto; gap: 24px; }
+.about { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: baseline; }
+.about p { margin-top: 6px; font-size: 19px; }
+.clock { display: flex; align-self: center; margin-left: -0.03em; font-size: min(56vh, calc(88vw / var(--em)), calc(1180px / var(--em))); font-weight: 600; line-height: 0.82; letter-spacing: -0.04em; }
+.clock i { width: 0.59em; font-style: normal; text-align: center; }
+.clock .colon { width: 0.28em; }
+.controls { transition: opacity 0.4s; }
+.idle header, .idle .controls:not(:has(:focus-visible, [open])) { opacity: 0; pointer-events: none; }
+.idle .stage { cursor: none; }
+
+.review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px clamp(32px, 6vw, 88px); padding-bottom: 20px; }
+.review h1 + p { margin-top: 20px; font-size: 19px; }
+.review p + h1 { margin-top: 6px; }
+.review textarea { min-height: 104px; }
+.review .ask { margin: 20px 0 10px; font-weight: 600; }
+
+.mini { min-height: 100vh; padding: 14px 18px; }
+.mini .run { grid-template-rows: none; gap: 10px; align-content: center; }
+.mini p { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.mini > p { margin: auto; white-space: normal; }
+.mini .clock { align-self: auto; font-size: min(44vh, calc(86vw / var(--em))); }
+.mini button { justify-self: start; min-height: 36px; padding: 4px 14px; }
+
 .art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 230px; color: var(--ink); }
 .art > div { position: relative; overflow: hidden; background: var(--pale); }
 .art > div > div { position: absolute; inset: auto 0 0; height: var(--level); background: var(--tag); animation: drain 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
