@@ -118,3 +118,13 @@ main .planner { padding: 16px; border-radius: 12px; background: var(--soft); }
 main .planner .title { font-size: 20px; }
 main .planner .plan { min-height: 32px; font-size: 17px; }
 main .planner > .row { margin-top: 8px; padding-top: 12px; border-top-width: 1px; }
+
+.art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 230px; color: var(--ink); }
+.art > div { position: relative; overflow: hidden; background: var(--pale); }
+.art > div > div { position: absolute; inset: auto 0 0; height: var(--level); background: var(--tag); animation: drain 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.art svg { position: absolute; bottom: 100%; left: 10%; width: 80%; display: block; }
+.art span { position: absolute; bottom: 14px; left: 10%; font-size: clamp(16px, 1.9vw, 26px); font-weight: 600; letter-spacing: -0.01em; }
+.week { position: absolute; bottom: 58px; left: 10%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 80%; }
+.week i { height: 10px; border-radius: 3px; background: var(--ink); opacity: 0.16; }
+.week .on { opacity: 0.85; }
+@keyframes drain { from { height: 100%; } }
