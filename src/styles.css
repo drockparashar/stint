@@ -242,6 +242,24 @@ button:disabled { opacity: 0.3; cursor: default; }
 a.cell:hover { filter: brightness(0.95); }
 .cell[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
 
+/* Sign in */
+main.gate { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); width: auto; min-height: 100vh; min-height: 100dvh; padding: 0; }
+.gate > div { display: grid; }
+.gate form { display: grid; gap: 22px; align-content: center; padding: 40px max(24px, (100% - 380px) / 2); background: var(--bg); color: var(--ink); }
+.gate h1 { font-size: clamp(56px, 7vw, 92px); line-height: 0.95; letter-spacing: -0.04em; }
+.gate h1 a { text-decoration: none; }
+.gate h1 + p { margin-top: 12px; }
+.gate nav { margin-left: -12px; }
+.gate nav a[aria-current] { background: var(--soft); }
+.gate input { margin-top: 6px; padding: 12px 14px; border-radius: 8px; background: var(--soft); font-size: 18px; font-weight: 400; }
+.gate input:focus { box-shadow: 0 0 0 2px var(--ink); }
+/* Chrome paints autofilled inputs pale blue. A very long delay keeps the page colour. */
+.gate input:autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+.gate [role="alert"] { padding: 10px 14px; border-radius: 8px; background: var(--alert); font-weight: 600; }
+.secret { position: relative; }
+.secret input { padding-right: 76px; }
+.secret .ghost { position: absolute; right: 4px; bottom: 3px; }
+
 .art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 230px; color: var(--ink); }
 .art > div { position: relative; overflow: hidden; background: var(--pale); }
 .art > div > div { position: absolute; inset: auto 0 0; height: var(--level); background: var(--tag); animation: drain 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
