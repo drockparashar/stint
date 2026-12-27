@@ -1,0 +1,55 @@
+/*
+ * Neutrals carry the pages. Colour always means a tag.
+ * The four tags share one lightness and chroma per theme, so no tag shines more than another.
+ *   --tag: the time left, on large areas. --pale: the time spent. --mark: small shapes.
+ */
+:root { color-scheme: light dark; }
+/* Repeated on every theme switch, because the build resolves light-dark() where a variable is declared */
+:root, [data-theme] {
+  --bg: light-dark(oklch(0.985 0.004 80), oklch(0.19 0.008 60));
+  --ink: light-dark(oklch(0.25 0.015 50), oklch(0.94 0.01 80));
+  --dim: light-dark(oklch(0.5 0.015 50), oklch(0.74 0.012 70));
+  --line: light-dark(oklch(0.89 0.008 70), oklch(0.33 0.012 60));
+  --soft: light-dark(oklch(0.95 0.006 80), oklch(0.24 0.009 60));
+  --field: light-dark(oklch(1 0 0 / 0.65), oklch(1 0 0 / 0.08));
+  --raised: light-dark(#fff, oklch(0.27 0.01 60));
+  --danger: light-dark(oklch(0.5 0.16 28), oklch(0.75 0.12 28));
+  --alert: light-dark(oklch(0.92 0.045 30), oklch(0.36 0.08 30));
+  --art-line: light-dark(oklch(0.28 0.02 50), oklch(0.72 0.035 70));
+  --art-paper: light-dark(#fff, oklch(0.94 0.012 80));
+  --art-shade: light-dark(oklch(0.93 0.01 70), oklch(0.85 0.015 80));
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-tag] {
+  --tag: light-dark(oklch(0.8 0.085 var(--hue)), oklch(0.4 0.07 var(--hue)));
+  --pale: light-dark(oklch(0.93 0.032 var(--hue)), oklch(0.26 0.032 var(--hue)));
+  --mark: light-dark(oklch(0.62 0.125 var(--hue)), oklch(0.7 0.1 var(--hue)));
+}
+[data-tag="work"] { --hue: 48; }
+[data-tag="learn"] { --hue: 240; }
+[data-tag="body"] { --hue: 150; }
+[data-tag="life"] { --hue: 350; }
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 "Familjen Grotesk", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2 { font-weight: 600; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+h1, h2 { text-wrap: balance; }
+h2 { font-size: 26px; }
+p { max-width: 62ch; text-wrap: pretty; }
+a { color: inherit; }
+b { font-weight: 600; }
+kbd { font: inherit; font-size: 14px; color: var(--dim); }
+hr { height: 1px; margin: 6px 0; border: 0; background: var(--line); }
+.dim { color: var(--dim); }
+.lines { white-space: pre-line; overflow-wrap: anywhere; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.end { margin-left: auto; }
+.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon.more { stroke-width: 3; }
+.icon.down { width: 16px; height: 16px; }
+.swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--mark); }
+:focus-visible { outline: 2.5px solid currentColor; outline-offset: 2px; }
