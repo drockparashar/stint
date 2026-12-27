@@ -53,3 +53,68 @@ hr { height: 1px; margin: 6px 0; border: 0; background: var(--line); }
 .icon.down { width: 16px; height: 16px; }
 .swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--mark); }
 :focus-visible { outline: 2.5px solid currentColor; outline-offset: 2px; }
+
+/* Buttons. One filled button per screen, then outlined, then plain text. */
+button, input, textarea { font: inherit; color: inherit; }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 18px; border: 0; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color 0.12s, transform 0.12s;
+}
+button:active, .button:active { transform: scale(0.97); }
+button:focus-visible, .button:focus-visible { outline-color: var(--ink); }
+button:hover, .button:hover { background: color-mix(in oklab, var(--ink) 88%, var(--bg)); }
+.big { min-height: 52px; padding-inline: 26px; font-size: 18px; }
+.small { min-height: 36px; padding: 4px 14px; font-size: 15px; }
+.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 45%, transparent); }
+.ghost { padding-inline: 12px; background: transparent; color: var(--ink); font-weight: 500; }
+.quiet:hover, .ghost:hover { background: color-mix(in oklab, currentColor 10%, transparent); }
+.danger { color: var(--danger); }
+
+/* Menus */
+.menu { position: relative; }
+.menu summary { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; justify-content: center; border-radius: 8px; font-weight: 500; list-style: none; cursor: pointer; user-select: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover, .menu[open] summary { background: color-mix(in oklab, currentColor 10%, transparent); }
+.chip summary { padding: 6px 12px 6px 16px; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 28%, transparent); }
+.panel { position: absolute; z-index: 9; top: calc(100% + 6px); left: 0; min-width: 190px; padding: 6px; border-radius: 12px; background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 12px 32px oklch(0 0 0 / 0.18); font-size: 16px; }
+.right { margin-right: -12px; } /* the icon lines up with the page edge */
+.right .panel { left: auto; right: 0; }
+.up .panel { top: auto; bottom: calc(100% + 6px); }
+.panel > button { width: 100%; justify-content: flex-start; min-height: 42px; padding: 6px 12px; background: none; color: var(--ink); font-weight: 500; }
+.panel > button.danger { color: var(--danger); }
+.panel > button:hover { background: var(--soft); }
+.panel > button[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+.panel kbd { margin-left: auto; padding-left: 24px; }
+.panel .other { display: flex; align-items: center; gap: 8px; padding: 6px 12px; }
+.panel .other input { width: 64px; padding: 5px 8px; border-radius: 6px; background: var(--soft); font-size: 16px; text-align: right; }
+.shortcuts { display: grid; grid-template-columns: 1fr auto; gap: 4px 0; padding: 8px 12px; font-size: 15px; white-space: nowrap; color: var(--dim); }
+
+/* Fields */
+input, textarea { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; }
+textarea { resize: none; field-sizing: content; }
+input:focus, textarea:focus { outline: none; }
+::placeholder { color: inherit; opacity: 0.62; }
+.editor, .review label, .gate label { font-weight: 600; }
+.editor label, .review label { display: grid; gap: 4px; }
+.editor input:not([type]), .editor textarea, .editor input[name="title"], .review textarea { padding: 10px 12px; border-radius: 8px; background: var(--field); font-size: 17px; font-weight: 400; }
+.editor textarea:focus, .editor input:focus, .review textarea:focus { box-shadow: 0 0 0 2px currentColor; }
+.editor { display: grid; gap: 14px; }
+.segments { display: flex; margin: 0; padding: 3px; border: 0; border-radius: 10px; background: color-mix(in oklab, currentColor 9%, transparent); }
+.segments label, .segments button { position: relative; display: flex; align-items: center; min-height: 38px; padding: 4px 14px; border-radius: 7px; background: none; color: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+.segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.segments label:has(:checked), .segments [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.segments label:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+
+/* The planner: type a name, press Enter. Everything else has a default. */
+.planner { display: grid; gap: 6px; width: 100%; }
+.planner .title { padding-block: 4px; font-size: clamp(30px, 4.6vw, 56px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; }
+.planner .plan { min-height: 40px; font-size: 20px; }
+.planner > .row { margin-top: 14px; padding-top: 16px; border-top: 2px solid color-mix(in oklab, currentColor 22%, transparent); transition: border-color 0.15s; }
+.planner:has(input:focus) > .row { border-color: currentColor; }
+.first { order: -1; } /* before the main button, which stays first in the code for the Enter key */
+main .planner { padding: 16px; border-radius: 12px; background: var(--soft); }
+main .planner .title { font-size: 20px; }
+main .planner .plan { min-height: 32px; font-size: 17px; }
+main .planner > .row { margin-top: 8px; padding-top: 12px; border-top-width: 1px; }
