@@ -180,6 +180,46 @@ dt { font-weight: 600; }
 
 .app:not(.home) .day { max-width: 820px; }
 
+/* Habits */
+.tick { flex: 1; justify-content: flex-start; gap: 12px; min-height: 46px; margin-left: -12px; padding: 4px 12px; border-radius: 10px; background: none; color: inherit; font-weight: 400; }
+.tick:hover { background: var(--soft); }
+.tick .name { text-align: left; }
+.box { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--mark); color: var(--bg); transition: background-color 0.12s; }
+[aria-checked="true"] .box { background: var(--mark); }
+.box .icon { stroke-width: 2.6; }
+.habit-page h1 { font-size: clamp(28px, 4vw, 40px); }
+.habit-page > .planner { margin-bottom: 24px; }
+.habit-page > .dim { margin-top: 24px; font-size: 16px; }
+.period { display: flex; align-items: center; gap: 8px; margin: 8px 0 16px -10px; font-weight: 500; }
+.arrows button { width: 40px; min-height: 40px; padding: 0; }
+button:disabled { opacity: 0.3; cursor: default; }
+.habits { display: grid; gap: 10px; }
+.habit { display: grid; grid-template-columns: 210px minmax(0, 1fr) 160px 44px; gap: 0 20px; align-items: center; }
+.dates .cells { grid-column: 2; }
+.habit:not(:has(.menu)):not(.dates) .stats { grid-column: 3 / -1; }
+.who { display: flex; align-items: baseline; gap: 10px; }
+.who h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.who .dim { flex: none; font-size: 15px; }
+.cells { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); }
+.dates { font-size: 14px; color: var(--dim); }
+.dates span { display: grid; justify-items: center; line-height: 1.35; }
+.dates b { display: grid; place-items: center; min-width: 26px; height: 24px; border-radius: 7px; font-weight: 500; }
+.dates .today b { background: var(--ink); color: var(--bg); font-weight: 600; }
+.cells button { min-height: 46px; padding: 0 2px; border-radius: 8px; background: none; }
+.cells button:active { transform: none; }
+.cells i { display: grid; place-items: center; width: 100%; height: 46px; border-radius: 8px; background: var(--soft); transition: background-color 0.12s; }
+.cells button:hover:enabled i { box-shadow: inset 0 0 0 2px var(--mark); }
+.cells .done i { background: var(--mark); }
+.cells .skip i { background: var(--tag); }
+.cells .skip i::after { content: ""; width: 12px; height: 2.5px; border-radius: 2px; background: var(--ink); opacity: 0.6; }
+/* Days in a row join into one bar */
+.cells .on:has(+ .on) { padding-right: 0; }
+.cells .on:has(+ .on) i { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cells .on + .on { padding-left: 0; }
+.cells .on + .on i { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.stats { display: grid; line-height: 1.3; }
+.stats .dim { font-size: 14px; white-space: nowrap; }
+
 .art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 230px; color: var(--ink); }
 .art > div { position: relative; overflow: hidden; background: var(--pale); }
 .art > div > div { position: absolute; inset: auto 0 0; height: var(--level); background: var(--tag); animation: drain 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
