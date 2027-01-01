@@ -6,6 +6,11 @@ import { Doc } from "../convex/_generated/dataModel";
 
 export type Block = Doc<"blocks">;
 export type Habit = FunctionReturnType<typeof api.habits.list>[number];
+export type Board = NonNullable<FunctionReturnType<typeof api.boards.get>>;
+export type BoardItem = Board["items"][number];
+export type PictureItem = Extract<BoardItem, { kind: "picture" }>;
+export type ShapeItem = Extract<BoardItem, { kind: "shape" }>;
+export type TextItem = Extract<BoardItem, { kind: "text" }>;
 export type Tag = Block["tag"];
 export type Result = NonNullable<Block["result"]>;
 
