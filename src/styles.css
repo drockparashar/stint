@@ -472,16 +472,17 @@ main.gate { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1f
   .hero .art svg, .empty .art svg { width: 76%; }
 }
 @media (max-width: 560px) {
-  header { gap: 8px; }
+  header { gap: 6px; }
+  .app header nav { gap: 0; }
   .app .brand { display: none; }
   .app header nav { margin-left: -8px; }
   .now span { display: none; }
   .controls .panel { left: -72px; }
   .planner .plan { font-size: 18px; }
-  nav a { padding-inline: 8px; }
-  .user summary span { max-width: 9ch; }
+  nav a { padding-inline: 6px; font-size: 16px; }
+  .user summary span { max-width: 6ch; }
   header:has(.now) .user summary span { display: none; }
-  .now { padding-inline: 10px; }
+  .now { flex: none; padding-inline: 8px; font-size: 16px; }
   .total .dim { font-size: 15px; }
   .share { flex-wrap: wrap; }
   .detail dl { grid-template-columns: 1fr; }
