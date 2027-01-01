@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { api } from "../convex/_generated/api";
+import { BoardPage } from "./Board";
+import { BoardsPage, TodayBoard } from "./Boards";
 import { Day } from "./Day";
-import { HabitChecklist, HabitsPage } from "./Habits";
+import { HabitChecklist, HabitsPage, useIsWide } from "./Habits";
 import { Month } from "./Month";
 import { Queue } from "./Queue";
 import { MiniTimer, Stage } from "./Stage";
@@ -20,7 +22,9 @@ import { Icon, Menu } from "./ui";
 function useRoute() {
   const hash = useHash();
   return {
+    board: hash.match(/^#\/board\/(\w+)$/)?.[1],
     day: hash.match(/^#\/day\/(\d{4}-\d{2}-\d{2})$/)?.[1],
+    isBoards: hash === "#/boards",
     isHabits: hash === "#/habits",
     month: hash.match(/^#\/month\/(\d{4}-\d{2})$/)?.[1],
   };
@@ -87,7 +91,7 @@ function HeaderClock({ block }: { block: Block }) {
   );
 }
 
-/** True after 4 seconds without input. The header and the controls fade then, so only the time is left. */
+/** True after 4 seconds without input. The header and the controls fade then, so only the time or the board is left. */
 function useIdle(isOn: boolean) {
   const [isIdle, setIsIdle] = useState(false);
   useEffect(() => {
@@ -156,17 +160,20 @@ function UserMenu() {
 function Pages() {
   const current = useQuery(api.blocks.current);
   const habits = useQuery(api.habits.list);
+  const todayBoard = useQuery(api.boards.today);
+  const isWide = useIsWide();
   const actions = useBlockActions();
   const today = useToday();
-  const { day, isHabits, month } = useRoute();
+  const { board, day, isBoards, isHabits, month } = useRoute();
   const [floating, openFloating] = useFloatingWindow();
   const [draft, setDraft] = useState<{ key: number; values?: PlanValues }>(() => ({ key: 0, values: firstBlock() }));
   const [isAdding, setIsAdding] = useState(false);
   const active = current?.active ?? null;
-  const isHome = !month && !isHabits && (!day || day === today);
+  const isDayPage = !board && !isBoards && !isHabits && !month;
+  const isHome = isDayPage && (!day || day === today);
 
   const isRunning = active?.status === "running";
-  const isIdle = useIdle(isHome && isRunning);
+  const isIdle = useIdle((isHome && isRunning) || !!board);
 
   useBlockEnd(active, actions.finish);
 
@@ -196,7 +203,7 @@ function Pages() {
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  if (!current || !habits) return null;
+  if (!current || !habits || todayBoard === undefined) return null;
 
   const page = ["app", isHome && "home", active && active.status !== "review" && "focus", isIdle && "idle"];
   return (
@@ -216,6 +223,9 @@ function Pages() {
           <a href={`#/month/${(month ?? day ?? today).slice(0, 7)}`} aria-current={month ? "page" : undefined}>
             Month
           </a>
+          <a href="#/boards" aria-current={isBoards || board ? "page" : undefined}>
+            Boards
+          </a>
         </nav>
         {!isHome && active && <HeaderClock block={active} />}
         <UserMenu />
@@ -227,10 +237,11 @@ function Pages() {
           draft={draft}
           onQueued={() => setDraft((previous) => ({ key: previous.key + 1 }))}
           onFloat={openFloating}
+          beside={isWide && todayBoard && <TodayBoard board={todayBoard} />}
         />
       )}
       <main>
-        {!isHabits && !month && (
+        {isDayPage && (
           <div className="side">
             <HabitChecklist
               habits={habits}
@@ -239,6 +250,7 @@ function Pages() {
               hasActive={!!active}
               onCreateBlock={actions.create}
             />
+            {isHome && !isWide && todayBoard && <TodayBoard board={todayBoard} />}
             {isHome && (
               <Queue
                 blocks={current.queue}
@@ -253,7 +265,9 @@ function Pages() {
         )}
         {isHabits && <HabitsPage habits={habits} today={today} />}
         {month && <Month month={month} habits={habits} />}
-        {!isHabits && !month && (
+        {isBoards && <BoardsPage />}
+        {board && <BoardPage key={board} id={board} />}
+        {isDayPage && (
           <Day key={day ?? today} day={day ?? today} actions={actions} onAgain={newBlock} />
         )}
       </main>
