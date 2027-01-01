@@ -28,6 +28,54 @@ export const blockFields = {
   habitId: v.optional(v.id("habits")), // a block that was started from a habit
 };
 
+const itemFields = {
+  id: v.string(),
+  x: v.number(), // the centre, in board units. A board is 1600 by 1000.
+  y: v.number(),
+  w: v.number(),
+  h: v.number(),
+  angle: v.number(), // in radians
+  group: v.optional(v.string()), // items with the same value belong together
+  border: v.optional(v.object({ width: v.number(), colour: v.string() })),
+  animation: v.optional(v.union(v.literal("fade"), v.literal("rise"), v.literal("settle"))), // plays when the board opens
+};
+
+export const boardFields = {
+  name: v.string(),
+  paper: v.optional(v.string()), // missing on boards from before there were paper colours
+  // `hasGuides` is missing on boards from before there were helper lines, and means yes
+  grid: v.object({ size: v.number(), isShown: v.boolean(), isSnapping: v.boolean(), hasGuides: v.optional(v.boolean()) }),
+  // From back to front, so the order is also the layer order
+  items: v.array(
+    v.union(
+      v.object({
+        ...itemFields,
+        kind: v.literal("picture"),
+        // Only one of the two. With neither, it is an empty frame that waits for a photo.
+        picture: v.optional(v.id("boardPictures")),
+        art: v.optional(v.string()), // a file in public/library
+        hue: v.optional(v.number()), // turns the accent colour of a doodle, in degrees
+        focus: v.object({ x: v.number(), y: v.number() }), // the part that a crop keeps, from 0 to 1
+      }),
+      v.object({
+        ...itemFields,
+        kind: v.literal("text"),
+        text: v.string(),
+        font: v.string(), // one of FONTS in src/boardText.ts
+        size: v.number(),
+        align: v.union(v.literal("left"), v.literal("center"), v.literal("right")),
+        colour: v.string(),
+      }),
+      v.object({
+        ...itemFields,
+        kind: v.literal("shape"),
+        shape: v.string(), // one of SHAPES in src/library.ts
+        colour: v.string(),
+      }),
+    ),
+  ),
+};
+
 export default defineSchema({
   users: defineTable({}), // Convex Auth keeps the usernames and passwords
   blocks: defineTable({
@@ -47,4 +95,14 @@ export default defineSchema({
     month: v.string(), // "YYYY-MM"
     days: v.record(v.string(), dayStatus), // by "YYYY-MM-DD"
   }).index("by_habit_and_month", ["habitId", "month"]),
+  boards: defineTable({
+    ...boardFields,
+    userId: v.id("users"),
+    deletedAt: v.optional(v.number()),
+  }).index("by_user", ["userId", "deletedAt"]),
+  boardPictures: defineTable({
+    boardId: v.id("boards"),
+    file: v.id("_storage"),
+    small: v.optional(v.id("_storage")), // missing when the picture is small already, or moves
+  }).index("by_board", ["boardId"]),
 });
