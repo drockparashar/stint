@@ -268,6 +268,28 @@ a.cell:hover { filter: brightness(0.95); }
 .cell[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
 
 /* Boards. The paper keeps its colour in both themes, so that a board never changes with the theme. */
+.styles { flex-wrap: nowrap; }
+.styles .panel { z-index: 10; }
+.styles .number { width: 76px; min-height: 44px; padding: 6px 10px; border-radius: 8px; background: var(--soft); }
+.styles .swatch { width: 18px; height: 18px; box-shadow: 0 0 0 1px var(--line); }
+.styles .segments button { padding: 4px 9px; }
+.fonts summary { max-width: 220px; overflow: hidden; white-space: nowrap; }
+.fonts .panel { width: 290px; max-height: min(560px, 65vh); overflow-y: auto; }
+.fonts .panel p { padding: 10px 12px 2px; font-size: 14px; }
+.fonts .panel button { width: 100%; justify-content: flex-start; min-height: 44px; padding: 4px 12px; background: none; color: var(--ink); font-size: 23px; font-weight: 400; }
+.fonts .panel button:hover, .fonts .panel button[aria-pressed="true"] { background: var(--soft); }
+.styles .hue { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.hue input { width: 150px; min-height: 44px; accent-color: var(--ink); cursor: pointer; }
+.aligns { display: grid; grid-template-columns: repeat(6, 36px); gap: 2px; padding: 6px 8px; }
+.aligns button { min-height: 36px; padding: 0; background: none; color: var(--ink); }
+.aligns button:hover { background: var(--soft); }
+.position label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 10px; }
+.right-edge .panel { left: auto; right: 0; }
+.colours { display: grid; grid-template-columns: repeat(6, 32px); gap: 6px; padding: 8px 10px; }
+.colours button { min-height: 32px; padding: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.colours button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--ink); }
+.colours .other { grid-column: 1 / -1; padding: 6px 2px 0; }
+.colours .other input { width: 44px; height: 32px; padding: 2px; cursor: pointer; }
 .board { position: relative; aspect-ratio: 16 / 10; }
 .paper { position: absolute; inset: 0; isolation: isolate; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
 .units { position: absolute; top: 0; left: 0; width: 1600px; height: 1000px; transform: scale(var(--scale)); transform-origin: 0 0; }
