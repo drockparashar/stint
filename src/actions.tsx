@@ -4,8 +4,9 @@ import { OptimisticUpdate } from "convex/browser";
 import { ReactNode, createContext, useContext, useEffect, useState } from "react";
 
 import { api } from "../convex/_generated/api";
+import { downloadBoard } from "./download";
 import { withDay } from "./streaks";
-import { Block, Habit } from "./lib";
+import { Block, Board, Habit } from "./lib";
 
 type Message = { text: string; undo?: () => void };
 
@@ -104,6 +105,36 @@ export function useBlockActions() {
 }
 
 export type BlockActions = ReturnType<typeof useBlockActions>;
+
+export function useBoardActions() {
+  const toast = useToast();
+  const setDeleted = useAction(api.boards.setDeleted);
+  return {
+    /** Shows the change at once, before the server answers. */
+    edit: useAction(api.boards.edit, (store, { id, ...changes }) => {
+      const board = store.getQuery(api.boards.get, { id });
+      if (board) store.setQuery(api.boards.get, { id }, { ...board, ...changes });
+    }),
+    showOnToday: useAction(api.boards.showOnToday),
+    remove: async ({ _id: id, name }: Pick<Board, "_id" | "name">) => {
+      if (await setDeleted({ id, isDeleted: true })) {
+        toast({ text: `Deleted “${name}”.`, undo: () => void setDeleted({ id, isDeleted: false }) });
+      }
+    },
+  };
+}
+
+export function useDownload() {
+  const toast = useToast();
+  return async (board: Parameters<typeof downloadBoard>[0]) => {
+    try {
+      await downloadBoard(board);
+    } catch (error) {
+      console.error(error);
+      toast({ text: "The download did not work. Try again." });
+    }
+  };
+}
 
 export function useHabitActions() {
   const toast = useToast();
