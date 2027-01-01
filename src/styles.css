@@ -268,7 +268,11 @@ a.cell:hover { filter: brightness(0.95); }
 .cell[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
 
 /* Boards. The paper keeps its colour in both themes, so that a board never changes with the theme. */
+main:has(.board-page) { width: min(1600px, 94vw); padding-block: 0 24px; }
+.board-page { width: min(100%, (100dvh - 216px) * 1.6); margin-inline: auto; }
+.board-page .title { flex: 1; min-height: 44px; font-size: 20px; font-weight: 600; text-overflow: ellipsis; }
 .board-page:has(.shelf) { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 340px; column-gap: 20px; width: min(100%, (100dvh - 216px) * 1.6 + 360px); }
+.board-page .top { flex-wrap: nowrap; min-height: 60px; }
 .styles { flex-wrap: nowrap; }
 .styles .panel { z-index: 10; }
 .styles .number { width: 76px; min-height: 44px; padding: 6px 10px; border-radius: 8px; background: var(--soft); }
@@ -310,6 +314,39 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 @keyframes board-fade { from { opacity: 0; } }
 @keyframes board-rise { from { opacity: 0; transform: translateY(60px); } }
 @keyframes board-settle { from { opacity: 0; transform: scale(1.2) rotate(-4deg); } }
+.canvas { user-select: none; -webkit-user-select: none; }
+.canvas .item { outline: none; cursor: move; touch-action: none; }
+.shifting .item { cursor: grab; }
+.upload { opacity: 0.5; }
+.guide { background: #c2316f; }
+.guide.x:not(.gap), .guide.gap.y { width: calc(1.5px / var(--scale)); margin-left: calc(-0.75px / var(--scale)); }
+.guide.y:not(.gap), .guide.gap.x { height: calc(1.5px / var(--scale)); margin-top: calc(-0.75px / var(--scale)); }
+/* A gap has an end mark on both sides and its size in the middle */
+.gap { z-index: 1; display: grid; place-items: center; }
+.gap::before { content: ""; position: absolute; border: 0 solid #c2316f; }
+.gap.x::before { inset: calc(-5px / var(--scale)) 0; border-width: 0 calc(1.5px / var(--scale)); }
+.gap.y::before { inset: 0 calc(-5px / var(--scale)); border-width: calc(1.5px / var(--scale)) 0; }
+.gap span { position: absolute; padding: 0 calc(5px / var(--scale)); border-radius: calc(4px / var(--scale)); background: #c2316f; color: #fff; font-size: calc(12px / var(--scale)); font-weight: 600; line-height: 1.5; }
+.member { outline: calc(1px / var(--scale)) solid #c2316f; }
+.lasso { border: calc(1px / var(--scale)) solid #c2316f; background: #c2316f1f; }
+.selection { outline: calc(2px / var(--scale)) solid #2b2420; box-shadow: 0 0 0 calc(3px / var(--scale)) #fff; }
+.shifting .selection { outline-style: dashed; }
+/* The handle is larger than its mark, so that it is easy to hit */
+.selection i { position: absolute; display: grid; place-items: center; width: calc(26px / var(--scale)); height: calc(26px / var(--scale)); transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
+.selection i::before { content: ""; width: calc(11px / var(--scale)); height: calc(11px / var(--scale)); border: calc(2px / var(--scale)) solid #2b2420; border-radius: calc(2px / var(--scale)); background: #fff; }
+.selection .turn { top: calc(100% + 26px / var(--scale)); left: 50%; cursor: grab; }
+.selection .turn::before { border-color: #fff; border-radius: 50%; background: #2b2420; box-shadow: 0 0 0 calc(1.5px / var(--scale)) #2b2420; }
+.ew { cursor: ew-resize; }
+.ns { cursor: ns-resize; }
+.nwse { cursor: nwse-resize; }
+.nesw { cursor: nesw-resize; }
+.board-page .controls { align-self: start; gap: 6px; margin-top: 14px; }
+.board-page .controls .ghost { padding-inline: 10px; }
+.board-page .controls .end { gap: 0; margin-right: -8px; }
+.board-page .controls summary { padding-inline: 10px; }
+.board-page .controls [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.board-page .panel [aria-pressed="true"]:not(.colours button) { background: var(--soft); color: var(--ink); }
+
 /* The art shelf */
 .shelf { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: calc(100dvh - 96px); }
 .shelf .segments button { flex: 1; padding-inline: 6px; }
@@ -329,6 +366,12 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
   .board-page:has(.shelf) .title { display: none; }
   .board-page:has(.shelf) .styles { flex-wrap: wrap; }
 }
+
+/* A board that nobody touches shows only itself */
+.app:has(.board-page) header, .board-page .top, .grid { transition: opacity 0.4s; }
+.idle .board-page .top, .idle .grid { opacity: 0; }
+.idle:has(.selection, .shelf, .menu[open], input:focus) :is(header, .top, .grid, .board-page .controls) { opacity: 1; pointer-events: auto; }
+.board-page .button:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 
 .toast { position: fixed; inset: auto 0 24px; z-index: 9; display: grid; place-items: center; pointer-events: none; }
 .toast p { display: flex; gap: 14px; align-items: center; margin-inline: 16px; padding: 4px 8px 4px 18px; min-height: 48px; border-radius: 10px; background: var(--ink); color: var(--bg); pointer-events: auto; animation: appear 0.16s ease-out; }
