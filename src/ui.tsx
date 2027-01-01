@@ -6,6 +6,16 @@ const ICONS = {
   down: "M5 8l5 5 5-5",
   check: "M5 10.5l3.5 3.5L15 6.5",
   more: "M4.5 10h.01M10 10h.01M15.5 10h.01",
+  download: "M10 3v9.5M6 9l4 4 4-4M4 16.5h12",
+  "align-left": "M4 5h12M4 10h7M4 15h10",
+  "align-center": "M4 5h12M6.5 10h7M5 15h10",
+  "align-right": "M4 5h12M9 10h7M6 15h10",
+  "line-left": "M4 3v14M8 7h8M8 13h5",
+  "line-across": "M10 3v14M5 7h10M7 13h6",
+  "line-right": "M16 3v14M4 7h8M7 13h5",
+  "line-top": "M3 4h14M7 8v8M13 8v5",
+  "line-down": "M3 10h14M7 5v10M13 7v6",
+  "line-bottom": "M3 16h14M7 4v8M13 7v5",
 };
 
 export const Icon = ({ name }: { name: keyof typeof ICONS }) => (
