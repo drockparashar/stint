@@ -267,6 +267,26 @@ button:disabled { opacity: 0.3; cursor: default; }
 a.cell:hover { filter: brightness(0.95); }
 .cell[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
 
+/* Boards. The paper keeps its colour in both themes, so that a board never changes with the theme. */
+.board { position: relative; aspect-ratio: 16 / 10; }
+.paper { position: absolute; inset: 0; isolation: isolate; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+.units { position: absolute; top: 0; left: 0; width: 1600px; height: 1000px; transform: scale(var(--scale)); transform-origin: 0 0; }
+.units > * { position: absolute; }
+.above { pointer-events: none; }
+.grid { inset: 0; background-image: linear-gradient(to right, #80787338 1px, transparent 1px), linear-gradient(to bottom, #80787338 1px, transparent 1px); }
+.item > div { height: 100%; }
+.item img, .item svg { display: block; width: 100%; height: 100%; }
+.item img, .upload { object-fit: cover; }
+.frame { display: grid; place-items: center; height: 100%; color: #4a423c; font-size: 26px; font-weight: 500; text-align: center; white-space: normal; }
+.words { width: 100%; margin: 0; font-weight: 400; line-height: 1.15; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
+.words.measure { position: fixed; top: 0; visibility: hidden; }
+textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: text; user-select: text; -webkit-user-select: text; }
+.fade { animation: board-fade 0.9s ease-out both; }
+.rise { animation: board-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.settle { animation: board-settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes board-fade { from { opacity: 0; } }
+@keyframes board-rise { from { opacity: 0; transform: translateY(60px); } }
+@keyframes board-settle { from { opacity: 0; transform: scale(1.2) rotate(-4deg); } }
 .toast { position: fixed; inset: auto 0 24px; z-index: 9; display: grid; place-items: center; pointer-events: none; }
 .toast p { display: flex; gap: 14px; align-items: center; margin-inline: 16px; padding: 4px 8px 4px 18px; min-height: 48px; border-radius: 10px; background: var(--ink); color: var(--bg); pointer-events: auto; animation: appear 0.16s ease-out; }
 .toast p:not(:has(button)) { padding-right: 18px; }
