@@ -77,7 +77,10 @@ export const boardFields = {
 };
 
 export default defineSchema({
-  users: defineTable({}), // Convex Auth keeps the usernames and passwords
+  // Convex Auth keeps the usernames and passwords
+  users: defineTable({
+    todayBoard: v.optional(v.union(v.id("boards"), v.null())), // missing: the newest board. null: no board.
+  }),
   blocks: defineTable({
     ...blockFields,
     userId: v.optional(v.id("users")), // missing only on blocks saved before accounts existed
