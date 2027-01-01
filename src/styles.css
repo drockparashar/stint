@@ -351,6 +351,11 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 .board-page .controls [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .board-page .panel [aria-pressed="true"]:not(.colours button) { background: var(--soft); color: var(--ink); }
 
+.today-board { display: block; border-radius: 4px; }
+.today-board:hover .paper { box-shadow: 0 0 0 2px var(--ink); }
+.stage.pair { grid-template-columns: minmax(0, 1fr) min(400px, 33vw); column-gap: clamp(28px, 4.6vw, 64px); align-items: center; padding-top: 96px; }
+.pair .planner .title { font-size: clamp(28px, 3.3vw, 46px); }
+
 /* The art shelf */
 .shelf { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: calc(100dvh - 96px); }
 .shelf .segments button { flex: 1; padding-inline: 6px; }
