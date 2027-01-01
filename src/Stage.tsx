@@ -1,4 +1,4 @@
-import { CSSProperties, FormEvent, useEffect, useState } from "react";
+import { CSSProperties, FormEvent, ReactNode, useEffect, useState } from "react";
 
 import { BlockActions } from "./actions";
 import { askToNotify } from "./alerts";
@@ -212,8 +212,11 @@ export function Stage(props: {
   draft: { key: number; values?: PlanValues };
   onQueued: () => void;
   onFloat?: () => void;
+  /** Stands beside the form, and makes room for the timer. */
+  beside?: ReactNode;
 }) {
   const { active, actions, draft } = props;
+  const beside = !active && props.beside;
   const [isFull, toggleFull] = useFullScreen();
   const [draftTag, setDraftTag] = useState(() => startingTag(draft.values));
   useWakeLock(isFull && active?.status === "running");
@@ -229,7 +232,7 @@ export function Stage(props: {
   });
 
   return (
-    <section className={isFull ? "stage full" : "stage"} data-tag={active?.tag ?? draftTag} aria-label="Timer">
+    <section className={["stage", isFull && "full", beside && "pair"].filter(Boolean).join(" ")} data-tag={active?.tag ?? draftTag} aria-label="Timer">
       {!active && (
         <PlanForm
           key={draft.key}
@@ -249,6 +252,7 @@ export function Stage(props: {
           </button>
         </PlanForm>
       )}
+      {beside}
       {active?.status === "review" && <ReviewView key={active._id} block={active} actions={actions} />}
       {active && active.status !== "review" && (
         <RunView block={active} actions={actions} isFull={isFull} onFull={toggleFull} onFloat={props.onFloat} />
