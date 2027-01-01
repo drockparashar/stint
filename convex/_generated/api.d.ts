@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as blocks from "../blocks.js";
+import type * as boards from "../boards.js";
 import type * as habits from "../habits.js";
 import type * as users from "../users.js";
 
@@ -22,6 +23,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   blocks: typeof blocks;
+  boards: typeof boards;
   habits: typeof habits;
   users: typeof users;
 }>;
