@@ -25,8 +25,10 @@ const subscribeWide = (onChange: () => void) => {
   return () => wide.removeEventListener("change", onChange);
 };
 
+export const useIsWide = () => useSyncExternalStore(subscribeWide, () => wide.matches);
+
 /** Two weeks on a wide screen and one week on a phone, so that each day stays easy to tap. */
-export const useDayCount = () => (useSyncExternalStore(subscribeWide, () => wide.matches) ? 14 : 7);
+export const useDayCount = () => (useIsWide() ? 14 : 7);
 
 function HabitForm(props: {
   initial?: HabitValues;
