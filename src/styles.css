@@ -268,6 +268,10 @@ a.cell:hover { filter: brightness(0.95); }
 .cell[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
 
 /* Boards. The paper keeps its colour in both themes, so that a board never changes with the theme. */
+.boards-page h1 { font-size: clamp(28px, 4vw, 40px); }
+.boards-page ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; margin-top: 12px; }
+.boards-page .line { align-items: center; }
+.boards-page .line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 main:has(.board-page) { width: min(1600px, 94vw); padding-block: 0 24px; }
 .board-page { width: min(100%, (100dvh - 216px) * 1.6); margin-inline: auto; }
 .board-page .title { flex: 1; min-height: 44px; font-size: 20px; font-weight: 600; text-overflow: ellipsis; }
@@ -360,6 +364,11 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 .piece:hover { background: #e9c9d3; }
 .piece img { width: 100%; height: 100%; object-fit: contain; }
 .piece svg { width: 80%; max-height: 80%; }
+.look { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: start; width: 100%; padding: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; white-space: normal; }
+.look:hover { background: none; }
+.look .board { width: 100%; margin-bottom: 8px; }
+.look:is(:hover, :focus-visible) .paper { box-shadow: 0 0 0 3px var(--ink); }
+
 @media (max-width: 1280px) {
   /* Two lines from the start, so that the board does not move when something is selected */
   .board-page:has(.shelf) .top { min-height: 112px; }
