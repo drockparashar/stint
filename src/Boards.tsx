@@ -42,6 +42,43 @@ export function BoardsPage() {
     }
   };
 
+  const own = boards.filter((board) => !board.sharedBy);
+  const shared = boards.filter((board) => board.sharedBy);
+  const card = (board: Board) => {
+    const isOnToday = board._id === today?._id;
+    const status = [board.sharedBy ? `By ${board.sharedBy}` : board.shareKey && "Shared", isOnToday && "On Today"];
+    return (
+      <li key={board._id}>
+        <a href={`#/board/${board._id}`} aria-label={board.name}>
+          <BoardView items={board.items} pictures={board.pictures} paper={board.paper} />
+        </a>
+        <div className="line">
+          <div className="caption">
+            <b>{board.name}</b>
+            <span className="dim">{status.filter(Boolean).join(", ")}</span>
+          </div>
+          <Menu className="right end" name={`${board.name} options`} label={<Icon name="more" />}>
+            <button onClick={() => showOnToday({ id: isOnToday ? null : board._id })}>{isOnToday ? "Hide from Today" : "Show on Today"}</button>
+            <button onClick={() => download(board)}>Download</button>
+            {board.sharedBy ? (
+              <button className="danger" onClick={() => removeShared(board)}>
+                Remove from my boards
+              </button>
+            ) : (
+              <>
+                <button onClick={() => copyLink(board)}>{board.shareKey ? "Copy link" : "Share with a link"}</button>
+                {board.shareKey && <button onClick={() => stopSharing(board._id)}>Stop sharing</button>}
+                <button className="danger" onClick={() => remove(board)}>
+                  Delete
+                </button>
+              </>
+            )}
+          </Menu>
+        </div>
+      </li>
+    );
+  };
+
   return (
     <section className="boards-page">
       <link rel="stylesheet" href={FONTS_URL} />
@@ -67,43 +104,16 @@ export function BoardsPage() {
           ))}
         </ul>
       ) : (
-        <ul>
-          {boards.map((board) => {
-            const isOnToday = board._id === today?._id;
-            return (
-              <li key={board._id}>
-                <a href={`#/board/${board._id}`} aria-label={board.name}>
-                  <BoardView items={board.items} pictures={board.pictures} paper={board.paper} />
-                </a>
-                <div className="line">
-                  <b>{board.name}</b>
-                  <span className="dim">
-                    {[board.sharedBy && `Shared by ${board.sharedBy}`, !board.sharedBy && board.shareKey && "Shared", isOnToday && "On Today"]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
-                  <Menu className="right end" name={`${board.name} options`} label={<Icon name="more" />}>
-                    <button onClick={() => showOnToday({ id: isOnToday ? null : board._id })}>{isOnToday ? "Hide from Today" : "Show on Today"}</button>
-                    <button onClick={() => download(board)}>Download</button>
-                    {board.sharedBy ? (
-                      <button className="danger" onClick={() => removeShared(board)}>
-                        Remove from my boards
-                      </button>
-                    ) : (
-                      <>
-                        <button onClick={() => copyLink(board)}>{board.shareKey ? "Copy link" : "Share with a link"}</button>
-                        {board.shareKey && <button onClick={() => stopSharing(board._id)}>Stop sharing</button>}
-                        <button className="danger" onClick={() => remove(board)}>
-                          Delete
-                        </button>
-                      </>
-                    )}
-                  </Menu>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {!!shared.length && !!own.length && <h2>Your boards</h2>}
+          {!!own.length && <ul>{own.map(card)}</ul>}
+          {!!shared.length && (
+            <>
+              <h2>Shared with you</h2>
+              <ul>{shared.map(card)}</ul>
+            </>
+          )}
+        </>
       )}
     </section>
   );
