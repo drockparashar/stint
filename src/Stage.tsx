@@ -4,6 +4,8 @@ import { BlockActions } from "./actions";
 import { askToNotify } from "./alerts";
 import { PlanForm, PlanValues, canAutoFocus, startingTag, submitOnModEnter } from "./forms";
 import { Block, RESULTS, Result, clockText, dayKey, duration, remainingMs, timeOf, totalMs, useNow } from "./lib";
+import { ScenePicker } from "./ScenePicker";
+import { Scene, clockRoom, useScene } from "./scenes";
 import { ThemeButton, useTheme } from "./theme";
 import { Icon, Menu } from "./ui";
 
@@ -69,8 +71,6 @@ export function Clock({ text }: { text: string }) {
   );
 }
 
-export const Fill = ({ share }: { share: number }) => <div className="fill" style={{ height: `${share * 100}%` }} />;
-
 function RunView(props: {
   block: Block;
   actions: BlockActions;
@@ -83,6 +83,10 @@ function RunView(props: {
   const now = useNow();
   const left = remainingMs(block, now);
   const isPaused = block.status === "paused";
+  const share = Math.min(1, left / totalMs(block));
+  const minutes = block.plannedMinutes + block.addedMinutes;
+  const scene = useScene();
+  const [isPicking, setIsPicking] = useState(false);
   const togglePause = () => (isPaused ? actions.resume({ id }) : actions.pause({ id }));
 
   useEffect(() => {
@@ -102,7 +106,8 @@ function RunView(props: {
 
   return (
     <>
-      <Fill share={Math.min(1, left / totalMs(block))} />
+      <Scene name={scene} left={share} minutes={minutes} isStill={isPaused} />
+      {isPicking && <ScenePicker left={share} minutes={minutes} onClose={() => setIsPicking(false)} />}
       <div className="run">
         <div className="about">
           <div>
@@ -131,6 +136,7 @@ function RunView(props: {
               {props.isFull ? "Exit full screen" : "Full screen"} <kbd>F</kbd>
             </button>
             {props.onFloat && !props.isFull && <button onClick={props.onFloat}>Keep on top of other windows</button>}
+            <button onClick={() => setIsPicking(true)}>Timer style</button>
             <ThemeButton />
             <hr />
             <button className="danger" onClick={() => actions.remove(block)}>
@@ -217,6 +223,8 @@ export function Stage(props: {
 }) {
   const { active, actions, draft } = props;
   const beside = !active && props.beside;
+  const scene = useScene();
+  const isTimer = !!active && active.status !== "review";
   const [isFull, toggleFull] = useFullScreen();
   const [draftTag, setDraftTag] = useState(() => startingTag(draft.values));
   useWakeLock(isFull && active?.status === "running");
@@ -232,7 +240,7 @@ export function Stage(props: {
   });
 
   return (
-    <section className={["stage", isFull && "full", beside && "pair"].filter(Boolean).join(" ")} data-tag={active?.tag ?? draftTag} aria-label="Timer">
+    <section className={["stage", isFull && "full", beside && "pair", isTimer && clockRoom(scene)].filter(Boolean).join(" ")} data-tag={active?.tag ?? draftTag} aria-label="Timer">
       {!active && (
         <PlanForm
           key={draft.key}
@@ -265,6 +273,7 @@ export function Stage(props: {
 export function MiniTimer({ block, actions, win }: { block: Block | null; actions: BlockActions; win: Window }) {
   const now = useNow(win);
   const theme = useTheme(); // the floating window is a separate document
+  const scene = useScene();
   if (!block || block.status === "review") {
     return (
       <section className="stage mini" data-theme={theme} data-tag={block?.tag ?? "work"}>
@@ -275,8 +284,8 @@ export function MiniTimer({ block, actions, win }: { block: Block | null; action
   const left = remainingMs(block, now);
   const isPaused = block.status === "paused";
   return (
-    <section className="stage mini" data-theme={theme} data-tag={block.tag}>
-      <Fill share={Math.min(1, left / totalMs(block))} />
+    <section className={["stage mini", clockRoom(scene)].filter(Boolean).join(" ")} data-theme={theme} data-tag={block.tag}>
+      <Scene name={scene} left={Math.min(1, left / totalMs(block))} minutes={block.plannedMinutes + block.addedMinutes} isStill={isPaused} />
       <div className="run">
         <p>{block.title}</p>
         <Clock text={clockText(left)} />
