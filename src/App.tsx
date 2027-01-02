@@ -10,12 +10,14 @@ import { Day } from "./Day";
 import { HabitChecklist, HabitsPage, useIsWide } from "./Habits";
 import { Month } from "./Month";
 import { Queue } from "./Queue";
+import { SharedBoard } from "./SharedBoard";
 import { MiniTimer, Stage } from "./Stage";
 import { BlockActions, ToastProvider, useBlockActions } from "./actions";
 import { announceEnd } from "./alerts";
 import { PlanValues } from "./forms";
 import { firstBlock, forgetFirstBlock } from "./firstBlock";
 import { Block, clockText, remainingMs, useHash, useNow, useToday } from "./lib";
+import { sharedKey, takeShared } from "./sharing";
 import { ThemeButton } from "./theme";
 import { Icon, Menu } from "./ui";
 
@@ -26,6 +28,7 @@ function useRoute() {
     day: hash.match(/^#\/day\/(\d{4}-\d{2}-\d{2})$/)?.[1],
     isBoards: hash === "#/boards",
     isHabits: hash === "#/habits",
+    shared: sharedKey(hash),
     month: hash.match(/^#\/month\/(\d{4}-\d{2})$/)?.[1],
   };
 }
@@ -164,12 +167,12 @@ function Pages() {
   const isWide = useIsWide();
   const actions = useBlockActions();
   const today = useToday();
-  const { board, day, isBoards, isHabits, month } = useRoute();
+  const { board, day, isBoards, isHabits, month, shared } = useRoute();
   const [floating, openFloating] = useFloatingWindow();
   const [draft, setDraft] = useState<{ key: number; values?: PlanValues }>(() => ({ key: 0, values: firstBlock() }));
   const [isAdding, setIsAdding] = useState(false);
   const active = current?.active ?? null;
-  const isDayPage = !board && !isBoards && !isHabits && !month;
+  const isDayPage = !board && !isBoards && !isHabits && !month && !shared;
   const isHome = isDayPage && (!day || day === today);
 
   const isRunning = active?.status === "running";
@@ -180,6 +183,8 @@ function Pages() {
   // After sign-in the address still says #/login, and sign-out must lead to the landing page
   useEffect(() => {
     if (/^#\/(login|signup)$/.test(location.hash)) history.replaceState(null, "", "#/");
+    const waiting = takeShared();
+    if (waiting) location.replace(`#/shared/${waiting}`);
     forgetFirstBlock(); // the form has it now
   }, []);
 
@@ -223,7 +228,7 @@ function Pages() {
           <a href={`#/month/${(month ?? day ?? today).slice(0, 7)}`} aria-current={month ? "page" : undefined}>
             Month
           </a>
-          <a href="#/boards" aria-current={isBoards || board ? "page" : undefined}>
+          <a href="#/boards" aria-current={isBoards || board || shared ? "page" : undefined}>
             Boards
           </a>
         </nav>
@@ -267,6 +272,7 @@ function Pages() {
         {month && <Month month={month} habits={habits} />}
         {isBoards && <BoardsPage />}
         {board && <BoardPage key={board} id={board} />}
+        {shared && <SharedBoard shareKey={shared} isSignedIn />}
         {isDayPage && (
           <Day key={day ?? today} day={day ?? today} actions={actions} onAgain={newBlock} />
         )}
