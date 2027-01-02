@@ -6,6 +6,7 @@ const ICONS = {
   down: "M5 8l5 5 5-5",
   check: "M5 10.5l3.5 3.5L15 6.5",
   more: "M4.5 10h.01M10 10h.01M15.5 10h.01",
+  "share-out": "M10 12.5V3M6.5 6L10 2.5 13.5 6M5 9.5v7h10v-7",
   download: "M10 3v9.5M6 9l4 4 4-4M4 16.5h12",
   "align-left": "M4 5h12M4 10h7M4 15h10",
   "align-center": "M4 5h12M6.5 10h7M5 15h10",
