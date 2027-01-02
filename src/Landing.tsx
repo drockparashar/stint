@@ -4,7 +4,8 @@ import { Id } from "../convex/_generated/dataModel";
 import { DayRecord } from "./Day";
 import { HabitGrid } from "./HabitGrid";
 import { useDayCount } from "./Habits";
-import { Clock, Fill } from "./Stage";
+import { Clock } from "./Stage";
+import { Scene } from "./scenes";
 import { TagArt } from "./TagArt";
 import { keepFirstBlock } from "./firstBlock";
 import { PlanForm } from "./forms";
@@ -79,7 +80,7 @@ function TimerDemo() {
   const [minutes, setMinutes] = useState(32);
   return (
     <section className="stage demo" data-tag={tag} aria-label="Timer example">
-      <Fill share={minutes / 50} />
+      <Scene name="drain" left={minutes / 50} minutes={50} />
       <div className="run">
         <div>
           <h2>The colour is the time you have left</h2>
