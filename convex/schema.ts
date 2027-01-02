@@ -102,7 +102,17 @@ export default defineSchema({
     ...boardFields,
     userId: v.id("users"),
     deletedAt: v.optional(v.number()),
-  }).index("by_user", ["userId", "deletedAt"]),
+    shareKey: v.optional(v.string()), // the secret part of the link. Missing: the board is not shared.
+  })
+    .index("by_user", ["userId", "deletedAt"])
+    .index("by_share_key", ["shareKey"]),
+  // A shared board that another user added to their own boards
+  addedBoards: defineTable({
+    userId: v.id("users"),
+    boardId: v.id("boards"),
+  })
+    .index("by_user_and_board", ["userId", "boardId"])
+    .index("by_board", ["boardId"]),
   boardPictures: defineTable({
     boardId: v.id("boards"),
     file: v.id("_storage"),
