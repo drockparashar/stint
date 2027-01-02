@@ -35,6 +35,7 @@ import { Board, BoardItem, PictureItem } from "./lib";
 import { SHAPES, artUrl } from "./library";
 import { copyItems } from "./looks";
 import { Opened, openPicture, uploadPicture } from "./pictures";
+import { shareUrl } from "./sharing";
 import { Icon, Menu } from "./ui";
 
 const SIDES: Side[] = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => ({ x, y }))).filter(({ x, y }) => x || y);
@@ -81,7 +82,7 @@ type Lasso = { start: Point; box?: Box; before: string[] };
 function Editor({ board, name }: { board: Board; name: ReactNode }) {
   const convex = useConvex();
   const toast = useToast();
-  const { edit } = useBoardActions();
+  const { copyLink, edit, stopSharing } = useBoardActions();
   const download = useDownload();
   const { _id: id, grid, pictures } = board;
   const paper = board.paper ?? PAPER;
@@ -670,9 +671,24 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
               </button>
             ))}
           </Menu>
-          <button className="ghost" aria-label="Download" title="Download as a picture" onClick={() => void download(board)}>
-            <Icon name="download" />
-          </button>
+          <Menu
+            className="up right-edge share-menu"
+            name="Share"
+            label={
+              <>
+                <Icon name="share-out" /> <span>Share</span>
+              </>
+            }
+          >
+            <p className="dim">Anyone with the link can see this board and your username. Only you can change it.</p>
+            {board.shareKey && <input readOnly value={shareUrl(board.shareKey)} aria-label="Link" onFocus={(event) => event.target.select()} />}
+            <button onClick={() => void copyLink(board)}>{board.shareKey ? "Copy link" : "Share with a link"}</button>
+            {board.shareKey && <button onClick={() => void stopSharing(id)}>Stop sharing</button>}
+            <hr />
+            <button aria-label="Download" onClick={() => void download(board)}>
+              Download as a picture
+            </button>
+          </Menu>
         </div>
       </div>
       {hasShelf && (
@@ -700,12 +716,13 @@ export function BoardPage({ id }: { id: string }) {
       </p>
     );
   }
+  const canEdit = isWide && !board.sharedBy;
   const name = (
     <input
       key={board.name}
       className="title"
       defaultValue={board.name}
-      readOnly={!isWide}
+      readOnly={!canEdit}
       maxLength={60}
       autoComplete="off"
       aria-label="Board name"
@@ -720,11 +737,12 @@ export function BoardPage({ id }: { id: string }) {
   return (
     <section className="board-page">
       <link rel="stylesheet" href={FONTS_URL} />
-      {isWide ? (
+      {canEdit ? (
         <Editor board={board} name={name} />
       ) : (
         <>
           {name}
+          {board.sharedBy && <p className="dim">Shared by {board.sharedBy}</p>}
           <BoardView items={board.items} pictures={board.pictures} paper={board.paper} playing="all" />
         </>
       )}
