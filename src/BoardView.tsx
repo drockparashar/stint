@@ -38,19 +38,23 @@ const Picture = memo(function Picture(props: { item: PictureItem; picture?: Pict
       </p>
     );
   }
+  const at = `${item.focus.x * 100}% ${item.focus.y * 100}%`;
   return (
-    <img
-      src={url}
-      srcSet={picture?.smallUrl ? `${picture.smallUrl} 480w, ${url} 1600w` : undefined}
-      sizes={`${Math.ceil(Math.max(item.w, item.h) * scale)}px`}
-      alt=""
-      draggable={false}
-      style={{
-        border: borderStyle(item),
-        objectPosition: `${item.focus.x * 100}% ${item.focus.y * 100}%`,
-        filter: item.hue ? `hue-rotate(${item.hue}deg)` : undefined,
-      }}
-    />
+    <div className="crop-frame" style={{ border: borderStyle(item) }}>
+      <img
+        src={url}
+        srcSet={picture?.smallUrl ? `${picture.smallUrl} 480w, ${url} 1600w` : undefined}
+        sizes={`${Math.ceil(Math.max(item.w, item.h) * scale * (item.zoom ?? 1))}px`}
+        alt=""
+        draggable={false}
+        style={{
+          objectPosition: at,
+          transform: item.zoom ? `scale(${item.zoom})` : undefined,
+          transformOrigin: at,
+          filter: item.hue ? `hue-rotate(${item.hue}deg)` : undefined,
+        }}
+      />
+    </div>
   );
 });
 
@@ -86,6 +90,8 @@ export function BoardView(props: {
   onPickItem?: (item: BoardItem) => void;
   /** Whose animation runs. */
   playing?: "all" | (string & {});
+  /** Is not drawn, because the cropper shows it. */
+  hiddenId?: string;
   /** Takes the place of one text while it is edited. */
   editor?: { id: string; field: ReactNode };
   /** Drawn above the paper, at the same scale. */
@@ -103,7 +109,7 @@ export function BoardView(props: {
               key={item.id}
               className="item"
               data-item={item.id}
-              style={place(item)}
+              style={{ ...place(item), visibility: item.id === props.hiddenId ? "hidden" : undefined }}
               {...(onFocusItem && {
                 tabIndex: 0,
                 "aria-label": labelOf(item),
