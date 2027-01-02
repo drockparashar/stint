@@ -35,11 +35,11 @@ function turnHue(context: CanvasRenderingContext2D, degrees: number) {
   context.putImageData(pixels, 0, 0);
 }
 
-/** Draws the part that the crop keeps, like `object-fit: cover`. */
+/** Draws the part that the crop keeps, like the picture on the board. */
 function drawPicture(context: CanvasRenderingContext2D, item: PictureItem, image: HTMLImageElement) {
   const edge = item.border?.width ?? 0;
   const [w, h] = [item.w - 2 * edge, item.h - 2 * edge];
-  const cover = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+  const cover = Math.max(w / image.naturalWidth, h / image.naturalHeight) * (item.zoom ?? 1);
   const [fromW, fromH] = [w / cover, h / cover];
   const from = [(image.naturalWidth - fromW) * item.focus.x, (image.naturalHeight - fromH) * item.focus.y, fromW, fromH] as const;
   if (!item.hue) return context.drawImage(image, ...from, edge, edge, w, h);
