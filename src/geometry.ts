@@ -4,6 +4,7 @@ export type Point = { x: number; y: number };
 export type Box = Point & { w: number; h: number; angle: number };
 /** Which side a handle is on: -1, 0 or 1 for each axis. A corner has no 0. */
 export type Side = { x: number; y: number };
+export const SIDES: Side[] = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => ({ x, y }))).filter(({ x, y }) => x || y);
 export type Axis = "x" | "y";
 /** A line at one place of `axis`, which runs `from` `to` on the other axis. With a `gap`, it runs along `axis` and shows that distance. */
 export type Guide = { axis: Axis; at: number; from: number; to: number; gap?: number };
