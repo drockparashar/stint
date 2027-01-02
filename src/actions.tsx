@@ -7,6 +7,7 @@ import { api } from "../convex/_generated/api";
 import { downloadBoard } from "./download";
 import { withDay } from "./streaks";
 import { Block, Board, Habit } from "./lib";
+import { shareUrl } from "./sharing";
 
 type Message = { text: string; undo?: () => void };
 
@@ -109,6 +110,10 @@ export type BlockActions = ReturnType<typeof useBlockActions>;
 export function useBoardActions() {
   const toast = useToast();
   const setDeleted = useAction(api.boards.setDeleted);
+  const share = useAction(api.boards.share);
+  const stopSharing = useAction(api.boards.stopSharing);
+  const addShared = useAction(api.boards.addShared);
+  const removeShared = useAction(api.boards.removeShared);
   return {
     /** Shows the change at once, before the server answers. */
     edit: useAction(api.boards.edit, (store, { id, ...changes }) => {
@@ -116,6 +121,28 @@ export function useBoardActions() {
       if (board) store.setQuery(api.boards.get, { id }, { ...board, ...changes });
     }),
     showOnToday: useAction(api.boards.showOnToday),
+    /** Shares the board if it is not shared yet, and copies its link. */
+    copyLink: async ({ _id: id, shareKey }: Pick<Board, "_id" | "shareKey">) => {
+      const key = shareKey ?? crypto.randomUUID();
+      const copy = navigator.clipboard.writeText(shareUrl(key)).then(
+        () => true,
+        () => false,
+      );
+      if (!shareKey && !(await share({ id, key }))) return;
+      const isCopied = await copy;
+      toast({
+        text: isCopied
+          ? "Link copied. Anyone with the link can see this board."
+          : "The browser blocked the copy. Open the board, and copy the link from Share.",
+      });
+    },
+    stopSharing: async (id: Board["_id"]) => {
+      if (await stopSharing({ id })) toast({ text: "Sharing stopped. The old link does not work now." });
+    },
+    addShared,
+    removeShared: async ({ _id: id, name, shareKey }: Pick<Board, "_id" | "name" | "shareKey">) => {
+      if (await removeShared({ id })) toast({ text: `Removed “${name}”.`, undo: () => void addShared({ key: shareKey! }) });
+    },
     remove: async ({ _id: id, name }: Pick<Board, "_id" | "name">) => {
       if (await setDeleted({ id, isDeleted: true })) {
         toast({ text: `Deleted “${name}”.`, undo: () => void setDeleted({ id, isDeleted: false }) });
