@@ -160,14 +160,21 @@ export function ItemStyles(props: {
   onKeep: () => void;
   /** Lines the item up with the board. */
   onAlign: Align;
+  onCrop: () => void;
 }) {
   const { item, saved, onPreview, onChange, onKeep } = props;
   const border = item.border;
   const isArt = item.kind === "picture" && !!item.art;
+  const keepsShape = item.kind === "picture" && !!(item.art || item.picture); // only a crop changes the shape of a picture
   const field = { onKeep, min: -2000, max: 4000 };
   const size = { onKeep, min: MIN_SIZE, max: 4000 };
   return (
     <div className="styles row" key={item.id}>
+      {keepsShape && (
+        <button className="quiet" onClick={props.onCrop}>
+          Crop
+        </button>
+      )}
       {item.kind === "text" && (
         <>
           <Menu className="chip fonts" name={`Font: ${item.font}`} label={<Down>{item.font}</Down>}>
@@ -254,9 +261,9 @@ export function ItemStyles(props: {
         </label>
         <label>
           Width
-          <NumberField name="Width" saved={saved.w} {...size} onPreview={(w) => onPreview({ w, x: saved.x + (w - saved.w) / 2 })} />
+          <NumberField name="Width" saved={saved.w} {...size} onPreview={(w) => onPreview({ w, x: saved.x + (w - saved.w) / 2, ...(keepsShape && { h: (saved.h * w) / saved.w, y: saved.y + ((saved.h * w) / saved.w - saved.h) / 2 }) })} />
         </label>
-        {item.kind !== "text" && (
+        {item.kind !== "text" && !keepsShape && (
           <label>
             Height
             <NumberField name="Height" saved={saved.h} {...size} onPreview={(h) => onPreview({ h, y: saved.y + (h - saved.h) / 2 })} />

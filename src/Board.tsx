@@ -3,11 +3,13 @@ import { ChangeEvent, PointerEvent, ReactNode, useEffect, useRef, useState } fro
 
 import { api } from "../convex/_generated/api";
 import { BoardView, place } from "./BoardView";
+import { Crop, CropControls, Cropper } from "./Cropper";
 import { useIsWide } from "./Habits";
 import { Colours, Down, ItemStyles, SIZE, SelectionStyles, Style } from "./ItemStyles";
 import { Shelf } from "./Shelf";
 import { useBoardActions, useDownload, useToast } from "./actions";
 import { FONTS_URL, PAPER, PLACEHOLDER, fitText, textStyle } from "./boardText";
+import { cropItem, cropOf } from "./crop";
 import {
   Axis,
   BOARD,
@@ -15,6 +17,7 @@ import {
   Guide,
   Helpers,
   Point,
+  SIDES,
   Side,
   align,
   boundsOf,
@@ -23,7 +26,6 @@ import {
   isTouching,
   normalAngle,
   resize,
-  rotate,
   sidePoint,
   snapAngle,
   snapMove,
@@ -38,7 +40,6 @@ import { Opened, openPicture, uploadPicture } from "./pictures";
 import { shareUrl } from "./sharing";
 import { Icon, Menu } from "./ui";
 
-const SIDES: Side[] = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => ({ x, y }))).filter(({ x, y }) => x || y);
 const GRID_SIZES = [25, 50, 100];
 const SNAP_PIXELS = 8;
 const DRAG_PIXELS = 3; // a shorter move is a click
@@ -65,13 +66,11 @@ type Drag = {
   /** The selected item, or the box around the selected items. */
   box: Box;
   members: BoardItem[];
-  kind: "move" | "rotate" | "shift" | Side;
+  kind: "move" | "rotate" | Side;
   start: Point;
   /** From the pointer to the middle of the handle, so that the item does not jump on the first move. */
   offset: Point;
   helpers: Helpers;
-  /** The hidden part of the picture on each axis, in board units. */
-  hidden: Point;
   hasMoved: boolean;
   /** Runs on release when the pointer did not move. */
   onClick?: () => void;
@@ -90,7 +89,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [openGroup, setOpenGroup] = useState<string | null>(null); // the group that the user works inside
   const [lasso, setLasso] = useState<Lasso | null>(null);
-  const [shiftingId, setShiftingId] = useState<string | null>(null);
+  const [crop, setCrop] = useState<Crop | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | undefined>("all");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -204,10 +203,21 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
     select([item.id]);
     if (!text) startTyping(item.id, next);
   };
+  const startCrop = (item: PictureItem) => {
+    const image = canvas.current!.querySelector<HTMLImageElement>(`[data-item="${item.id}"] img`);
+    if (!image?.naturalWidth) return;
+    const url = item.art ? artUrl(item.art) : pictures[item.picture!].url!;
+    setCrop({ id: item.id, url, hue: item.hue, ratio: "Free", ...cropOf(item, { w: image.naturalWidth, h: image.naturalHeight }) });
+  };
+  const finishCrop = () => {
+    const item = saved.current.find(({ id }) => id === crop?.id);
+    if (crop && item?.kind === "picture") commit(withItems(saved.current, [cropItem(item, crop.full, crop.rect)]));
+    setCrop(null);
+  };
   const openItem = (item: BoardItem) => {
     if (item.kind === "text") startTyping(item.id);
     else if (emptyFrame(item)) filePicker.current!.click();
-    else if (item.kind === "picture") setShiftingId(item.id);
+    else if (item.kind === "picture") startCrop(item);
   };
   /** Goes inside the group first. A text or an empty frame opens at once, and the group stays closed. */
   const openAt = (item?: BoardItem) => {
@@ -295,6 +305,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
     if (!event.isPrimary || event.button) return;
     const target = event.target as HTMLElement;
     if (target.closest("textarea")) return;
+    if (crop) return finishCrop();
     const current = commitDraft(); // a size or a text that is not saved yet
     const handle = target.closest<HTMLElement>("[data-handle]")?.dataset.handle;
     const pressedId = target.closest<HTMLElement>("[data-item]")?.dataset.item;
@@ -312,15 +323,12 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
       else if (isSelected && ids.length > unit.length) onClick = () => select(unit);
       else if (!isSelected) ids = event.shiftKey ? [...ids, ...unit] : unit;
       select(ids, pressed?.group === openGroup ? openGroup : null);
-      if (!ids.includes(shiftingId ?? "")) setShiftingId(null);
       if (!pressed) return setLasso({ start, before: ids });
     }
 
     const members = current.filter((item) => ids.includes(item.id));
     const box = members.length === 1 ? members[0] : boundsOf(members);
-    const image = members.length === 1 ? canvas.current!.querySelector<HTMLImageElement>(`[data-item="${ids[0]}"] img`) : null;
-    const cover = image ? Math.max(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight) : 0;
-    let kind: Drag["kind"] = members.length === 1 && ids[0] === shiftingId ? "shift" : "move";
+    let kind: Drag["kind"] = "move";
     let offset = { x: 0, y: 0 };
     if (handle === "rotate") kind = "rotate";
     else if (handle) {
@@ -335,10 +343,6 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
       start,
       offset,
       helpers: helpersFor(current.filter((item) => !ids.includes(item.id))),
-      hidden: {
-        x: image ? image.naturalWidth * cover - image.clientWidth : 0,
-        y: image ? image.naturalHeight * cover - image.clientHeight : 0,
-      },
       hasMoved: false,
       onClick,
     };
@@ -357,7 +361,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
     }
     const current = drag.current;
     if (!current) return;
-    const { box, members, kind, start, offset, hidden } = current;
+    const { box, members, kind, start, offset } = current;
     const move = { x: pointer.x - start.x, y: pointer.y - start.y };
     const scale = canvas.current!.querySelector(".board")!.clientWidth / BOARD.w;
     if (!current.hasMoved && Math.hypot(move.x, move.y) * scale < DRAG_PIXELS) return;
@@ -384,13 +388,6 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
       const turned = box.angle + Math.atan2(pointer.y - box.y, pointer.x - box.x) - Math.atan2(start.y - box.y, start.x - box.x);
       const angle = normalAngle(turned);
       showBox({ ...box, angle: isFree ? angle : snapAngle(angle) });
-    } else if (kind === "shift") {
-      const [item] = members;
-      if (item.kind !== "picture") return;
-      const local = rotate(move, -item.angle);
-      const shift = (from: number, by: number, room: number) => (room > 1 ? Math.min(1, Math.max(0, from - by / room)) : from);
-      const focus = { x: shift(item.focus.x, local.x, hidden.x), y: shift(item.focus.y, local.y, hidden.y) };
-      show({ items: [{ ...item, focus }], guides: [] });
     } else {
       const resized = resize(box, kind, { x: pointer.x + offset.x, y: pointer.y + offset.y });
       const snapped = snapResize(box, resized, kind, snap);
@@ -433,6 +430,11 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
     const isTyping = (event: Event) => !!(event.target as HTMLElement).closest?.("input, textarea");
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTyping(event) || drag.current || lasso) return;
+      if (crop) {
+        if (event.key === "Escape") setCrop(null);
+        if (event.key === "Enter" && !(event.target as HTMLElement).closest("button, a, summary")) finishCrop();
+        return;
+      }
       const hasMod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (hasMod && key === "z") {
@@ -466,7 +468,6 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
       if (key === "]") moveLayer(1);
       if (key === "[") moveLayer(-1);
       if (key === "escape") {
-        setShiftingId(null);
         select(openGroup ? groupIds(openGroup) : []); // one step out
       }
       if (key.startsWith("arrow")) {
@@ -495,14 +496,15 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
     event.target.value = ""; // so that the same file can be picked again
   };
 
-  const hasHandles = !shiftingId && !editingId && !lasso;
+  const hasHandles = !editingId && !lasso && !crop;
   const box = selected ?? (members.length ? (draft?.box ?? boundsOf(members)) : undefined);
   const gridIs = (change: Partial<typeof grid>) => void edit({ id, grid: { ...grid, ...change } });
   return (
     <>
       <div className="top row">
         {name}
-        {selected && (
+        {crop && <CropControls crop={crop} onChange={setCrop} onCancel={() => setCrop(null)} onDone={finishCrop} />}
+        {selected && !crop && (
           <ItemStyles
             item={selected}
             saved={board.items.find((item) => item.id === selected.id)!}
@@ -510,6 +512,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
             onChange={(style) => void restyle(style)}
             onKeep={commitDraft}
             onAlign={alignTo}
+            onCrop={() => openItem(selected)}
           />
         )}
         {members.length > 1 && (
@@ -525,11 +528,12 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
       </div>
       <div
         ref={canvas}
-        className={shiftingId ? "canvas shifting" : "canvas"}
+        className="canvas"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onLostPointerCapture={handlePointerEnd}
         onDoubleClick={(event) => {
+          if (crop) return;
           // The pointer is captured, so the event itself does not know the item
           const target = document.elementFromPoint(event.clientX, event.clientY);
           const itemId = target?.closest<HTMLElement>("[data-item]")?.dataset.item;
@@ -552,6 +556,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
             if (item && !drag.current && !selectedIds.includes(focused)) select(unitIds(item, board.items), item.group === openGroup ? openGroup : null);
           }}
           playing={playing}
+          hiddenId={crop?.id}
           editor={
             selected?.kind === "text" && editingId === selected.id
               ? {
@@ -589,13 +594,17 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
           })}
           {lasso?.box && <div className="lasso" style={place(lasso.box)} />}
           {members.length > 1 && members.map((item) => <div key={item.id} className="member" style={place(item)} />)}
-          {box && (
+          {crop && <Cropper crop={crop} onChange={(rect) => setCrop({ ...crop, rect })} />}
+          {box && !crop && (
             <div className="selection" style={place(box)}>
               {hasHandles &&
                 SIDES.map(
                   (side, i) =>
-                    // The words decide the height of a text, and several items only scale
-                    ((side.x !== 0 && side.y !== 0) || (selected && (selected.kind !== "text" || side.x !== 0))) && (
+                    // The words decide the height of a text. A picture and several items only scale, and a crop cuts a picture.
+                    ((side.x !== 0 && side.y !== 0) ||
+                      selected?.kind === "shape" ||
+                      emptyFrame(selected) ||
+                      (selected?.kind === "text" && side.x !== 0)) && (
                       <i
                         key={i}
                         data-handle={i}
@@ -609,7 +618,7 @@ function Editor({ board, name }: { board: Board; name: ReactNode }) {
           )}
         </BoardView>
       </div>
-      <div className="controls row">
+      <div className="controls row" inert={!!crop}>
         <label className="button">
           Add pictures
           <input ref={filePicker} className="hidden" type="file" accept="image/*" multiple onChange={handlePick} />
