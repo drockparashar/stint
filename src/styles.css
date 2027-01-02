@@ -287,6 +287,7 @@ main:has(.board-page) { width: min(1600px, 94vw); padding-block: 0 24px; }
 .styles .number { width: 76px; min-height: 44px; padding: 6px 10px; border-radius: 8px; background: var(--soft); }
 .styles .swatch { width: 18px; height: 18px; box-shadow: 0 0 0 1px var(--line); }
 .styles .segments button { padding: 4px 9px; }
+.styles.crop .segments button { padding-inline: 12px; white-space: nowrap; }
 .fonts summary { max-width: 220px; overflow: hidden; white-space: nowrap; }
 .fonts .panel { width: 290px; max-height: min(560px, 65vh); overflow-y: auto; }
 .fonts .panel p { padding: 10px 12px 2px; font-size: 14px; }
@@ -313,6 +314,13 @@ main:has(.board-page) { width: min(1600px, 94vw); padding-block: 0 24px; }
 .item > div { height: 100%; }
 .item img, .item svg { display: block; width: 100%; height: 100%; }
 .item img, .upload { object-fit: cover; }
+.crop-frame { height: 100%; overflow: hidden; }
+.cropper { pointer-events: auto; }
+.cropper .whole { position: absolute; inset: 0; overflow: hidden; }
+.cropper img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.cropper .shade { position: absolute; box-shadow: 0 0 0 4000px #14100eb0; }
+.cropper .part { position: absolute; cursor: move; touch-action: none; }
+.controls[inert] { opacity: 0.35; }
 .frame { display: grid; place-items: center; height: 100%; color: #4a423c; font-size: 26px; font-weight: 500; text-align: center; white-space: normal; }
 .words { width: 100%; margin: 0; font-weight: 400; line-height: 1.15; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
 .words.measure { position: fixed; top: 0; visibility: hidden; }
@@ -325,7 +333,6 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 @keyframes board-settle { from { opacity: 0; transform: scale(1.2) rotate(-4deg); } }
 .canvas { user-select: none; -webkit-user-select: none; }
 .canvas .item { outline: none; cursor: move; touch-action: none; }
-.shifting .item { cursor: grab; }
 .upload { opacity: 0.5; }
 .guide { background: #c2316f; }
 .guide.x:not(.gap), .guide.gap.y { width: calc(1.5px / var(--scale)); margin-left: calc(-0.75px / var(--scale)); }
@@ -339,7 +346,6 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 .member { outline: calc(1px / var(--scale)) solid #c2316f; }
 .lasso { border: calc(1px / var(--scale)) solid #c2316f; background: #c2316f1f; }
 .selection { outline: calc(2px / var(--scale)) solid #2b2420; box-shadow: 0 0 0 calc(3px / var(--scale)) #fff; }
-.shifting .selection { outline-style: dashed; }
 /* The handle is larger than its mark, so that it is easy to hit */
 .selection i { position: absolute; display: grid; place-items: center; width: calc(26px / var(--scale)); height: calc(26px / var(--scale)); transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
 .selection i::before { content: ""; width: calc(11px / var(--scale)); height: calc(11px / var(--scale)); border: calc(2px / var(--scale)) solid #2b2420; border-radius: calc(2px / var(--scale)); background: #fff; }
