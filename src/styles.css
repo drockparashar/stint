@@ -351,6 +351,14 @@ textarea.words { height: 100%; overflow: hidden; field-sizing: fixed; cursor: te
 .board-page .controls [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .board-page .panel [aria-pressed="true"]:not(.colours button) { background: var(--soft); color: var(--ink); }
 
+.share-menu .panel { width: 290px; }
+.share-menu .panel p { padding: 8px 12px; font-size: 15px; white-space: normal; }
+.share-menu .panel input { margin: 2px 12px 6px; width: calc(100% - 24px); padding: 8px 10px; border-radius: 6px; background: var(--soft); font-size: 15px; text-overflow: ellipsis; }
+.board-page:has(.shelf) .share-menu summary span { display: none; }
+.shared-page .top { margin-bottom: 12px; }
+.shared-page h1 { font-size: 24px; }
+.board-page > p { margin-bottom: 10px; }
+
 .today-board { display: block; border-radius: 4px; }
 .today-board:hover .paper { box-shadow: 0 0 0 2px var(--ink); }
 .stage.pair { grid-template-columns: minmax(0, 1fr) min(400px, 33vw); column-gap: clamp(28px, 4.6vw, 64px); align-items: center; padding-top: 96px; }
