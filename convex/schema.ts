@@ -56,6 +56,7 @@ export const boardFields = {
         art: v.optional(v.string()), // a file in public/library
         hue: v.optional(v.number()), // turns the accent colour of a doodle, in degrees
         focus: v.object({ x: v.number(), y: v.number() }), // the part that a crop keeps, from 0 to 1
+        zoom: v.optional(v.number()), // 1 or missing: the crop keeps as much as fits
       }),
       v.object({
         ...itemFields,
