@@ -24,7 +24,7 @@ export function BoardsPage() {
   const boards = useQuery(api.boards.list);
   const today = useQuery(api.boards.today);
   const create = useMutation(api.boards.create);
-  const { remove, showOnToday } = useBoardActions();
+  const { copyLink, remove, removeShared, showOnToday, stopSharing } = useBoardActions();
   const download = useDownload();
   const toast = useToast();
   const isWide = useIsWide();
@@ -77,13 +77,27 @@ export function BoardsPage() {
                 </a>
                 <div className="line">
                   <b>{board.name}</b>
-                  {isOnToday && <span className="dim">On Today</span>}
+                  <span className="dim">
+                    {[board.sharedBy && `Shared by ${board.sharedBy}`, !board.sharedBy && board.shareKey && "Shared", isOnToday && "On Today"]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
                   <Menu className="right end" name={`${board.name} options`} label={<Icon name="more" />}>
                     <button onClick={() => showOnToday({ id: isOnToday ? null : board._id })}>{isOnToday ? "Hide from Today" : "Show on Today"}</button>
                     <button onClick={() => download(board)}>Download</button>
-                    <button className="danger" onClick={() => remove(board)}>
-                      Delete
-                    </button>
+                    {board.sharedBy ? (
+                      <button className="danger" onClick={() => removeShared(board)}>
+                        Remove from my boards
+                      </button>
+                    ) : (
+                      <>
+                        <button onClick={() => copyLink(board)}>{board.shareKey ? "Copy link" : "Share with a link"}</button>
+                        {board.shareKey && <button onClick={() => stopSharing(board._id)}>Stop sharing</button>}
+                        <button className="danger" onClick={() => remove(board)}>
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </Menu>
                 </div>
               </li>
