@@ -270,8 +270,13 @@ a.cell:hover { filter: brightness(0.95); }
 /* Boards. The paper keeps its colour in both themes, so that a board never changes with the theme. */
 .boards-page h1 { font-size: clamp(28px, 4vw, 40px); }
 .boards-page ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; margin-top: 12px; }
-.boards-page .line { align-items: center; }
-.boards-page .line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boards-page h2 { margin-top: 36px; font-size: 22px; }
+.boards-page .head + h2 { margin-top: 18px; }
+.boards-page .line { margin-top: 6px; }
+.boards-page .line .menu { margin-top: -4px; }
+.caption { flex: 1; padding-top: 6px; }
+.caption > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
+.caption .dim { font-size: 15px; }
 main:has(.board-page) { width: min(1600px, 94vw); padding-block: 0 24px; }
 .board-page { width: min(100%, (100dvh - 216px) * 1.6); margin-inline: auto; }
 .board-page .title { flex: 1; min-height: 44px; font-size: 20px; font-weight: 600; text-overflow: ellipsis; }
